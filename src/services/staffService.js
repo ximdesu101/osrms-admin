@@ -5,9 +5,9 @@ export const CreateStaff = async (payload) => {
     return response.data;
 };
 
-export const GetStaffs = async ({ page = 1, search = "" } = {}) => {
+export const GetStaffs = async ({ page = 1, search = "", trashed = false } = {}) => {
     const response = await api.get("/admin/staffs", {
-        params: { page, search },
+        params: { page, search, trashed: trashed ? 1 : 0 },
     });
     return response.data;
 };
@@ -34,5 +34,10 @@ export const ToggleStaffStatus = async (id) => {
 
 export const DeleteStaff = async (id) => {
     const response = await api.delete(`/admin/staffs/${id}`);
+    return response.data;
+};
+
+export const RestoreStaff = async (id) => {
+    const response = await api.post(`/admin/staffs/${id}/restore`);
     return response.data;
 };

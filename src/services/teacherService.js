@@ -5,9 +5,9 @@ export const CreateTeacher = async (payload) => {
     return response.data;
 };
 
-export const GetTeachers = async ({ page = 1, search = "" } = {}) => {
+export const GetTeachers = async ({ page = 1, search = "", trashed = false } = {}) => {
     const response = await api.get("/admin/teachers", {
-        params: { page, search },
+        params: { page, search, trashed: trashed ? 1 : 0 },
     });
     return response.data;
 };
@@ -34,5 +34,10 @@ export const ToggleTeacherStatus = async (id) => {
 
 export const DeleteTeacher = async (id) => {
     const response = await api.delete(`/admin/teachers/${id}`);
+    return response.data;
+};
+
+export const RestoreTeacher = async (id) => {
+    const response = await api.post(`/admin/teachers/${id}/restore`);
     return response.data;
 };

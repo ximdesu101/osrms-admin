@@ -9,7 +9,8 @@ import {
     UsersRound,
     UserRoundCheck,
     ClockAlert,
-    CircleX
+    CircleX,
+    Trash2
 } from "lucide-react";
 import { GetStaffMetrics } from "@/services/staffService";
 
@@ -42,6 +43,13 @@ const METRIC_CONFIG = [
         bgColor: "bg-yellow-100",
         iconColor: "text-yellow-600",
     },
+    {
+        key: "trashed",
+        title: "Trash",
+        icon: Trash2,
+        bgColor: "bg-gray-100",
+        iconColor: "text-gray-600",
+    },
 ];
 
 const CardMetrics = () => {
@@ -51,7 +59,7 @@ const CardMetrics = () => {
     });
 
     return (
-        <div className="grid grid-cols-4 auto-rows-min gap-4">
+        <div className="grid grid-cols-2 auto-rows-min gap-4 xl:grid-cols-5">
             {METRIC_CONFIG.map((config) => {
                 const Icon = config.icon;
                 const value = isLoading ? "—" : (data?.[config.key] ?? 0);

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
+import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import {
     Table,
@@ -26,23 +27,27 @@ import {
     Search,
     SearchAlert,
     Loader,
-    DatabaseX
+    DatabaseX,
+    Trash2
 } from "lucide-react";
 import AddAccountForm from "./AddAccountForm";
 import EditAccountForm from "./EditAccountForm";
 import ToggleAccountStatus from "./ToggleAccountStatus";
 import ViewProfile from "./ViewProfile";
 import CardMetrics from "./CardMetrics";
+import RestoreAccount from "./RestoreAccount";
+import DeleteAccount from "./DeleteAccount";
 import { GetStaffs } from "@/services/staffService";
 
 const StaffAccount = () => {
     const [search, setSearch] = useState("");
     const [page, setPage] = useState(1);
+    const [showTrashed, setShowTrashed] = useState(false);
     const queryClient = useQueryClient();
 
     const { data, isLoading, isError } = useQuery({
-        queryKey: ["staffs", { page, search }],
-        queryFn: () => GetStaffs({ page, search }),
+        queryKey: ["staffs", { page, search, trashed: showTrashed }],
+        queryFn: () => GetStaffs({ page, search, trashed: showTrashed }),
         placeholderData: keepPreviousData,
     });
 
@@ -60,20 +65,34 @@ const StaffAccount = () => {
             <CardMetrics />
             <div className="grid gap-2">
                 {/* Search Section */}
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                     <InputGroup className="w-80">
                         <InputGroupInput
                             id="search"
-                            placeholder="Search staff's account"
+                            placeholder={showTrashed ? "Search deleted staff accounts" : "Search staff's account"}
                             value={search}
                             onChange={(e) => handleSearchChange(e.target.value)}
                         />
                         <InputGroupAddon><Search /></InputGroupAddon>
                     </InputGroup>
-                    <AddAccountForm onCreated={() => {
-                        setPage(1);
-                        queryClient.invalidateQueries({ queryKey: ["staff-metrics"] });
-                    }} />
+                    <div className="flex items-center gap-2">
+                        <Button
+                            variant={showTrashed ? "default" : "outline"}
+                            onClick={() => {
+                                setShowTrashed((v) => !v);
+                                setPage(1);
+                            }}
+                        >
+                            <Trash2 className="h-4 w-4" />
+                            {showTrashed ? "Back to Accounts" : "Trash"}
+                        </Button>
+                        {!showTrashed && (
+                            <AddAccountForm onCreated={() => {
+                                setPage(1);
+                                queryClient.invalidateQueries({ queryKey: ["staff-metrics"] });
+                            }} />
+                        )}
+                    </div>
                 </div>
 
                 {/* Table Section */}
@@ -88,7 +107,7 @@ const StaffAccount = () => {
                                 <TableHead className="text-white">Username</TableHead>
                                 <TableHead className="text-white">Position</TableHead>
                                 <TableHead className="text-white">Status</TableHead>
-                                <TableHead className="text-white">Date Added</TableHead>
+                                <TableHead className="text-white">{showTrashed ? "Deleted At" : "Date Added"}</TableHead>
                                 <TableHead className="text-right text-white">Actions</TableHead>
                             </TableRow>
                         </TableHeader>
@@ -98,14 +117,14 @@ const StaffAccount = () => {
                                 <TableRow>
                                     <TableCell colSpan={9} className="text-center text-muted-foreground">
                                         <Loader className="mx-auto animate-spin" />
-                                        Loading staff accounts...
+                                        {showTrashed ? "Loading deleted staff accounts..." : "Loading staff accounts..."}
                                     </TableCell>
                                 </TableRow>
                             ) : isError ? (
                                 <TableRow>
                                     <TableCell colSpan={9} className="text-center text-destructive">
                                         <DatabaseX className="mx-auto" />
-                                        Failed to load staff accounts.
+                                        {showTrashed ? "Failed to load deleted staff accounts." : "Failed to load staff accounts."}
                                     </TableCell>
                                 </TableRow>
                             ) : staffs.length > 0 ? (
@@ -119,12 +138,21 @@ const StaffAccount = () => {
                                         <TableCell>{staff.position}</TableCell>
                                         <TableCell>{staff.status}</TableCell>
                                         <TableCell>
-                                            {new Date(staff.created_at).toLocaleDateString()}
+                                            {showTrashed
+                                                ? (staff.deleted_at ? new Date(staff.deleted_at).toLocaleDateString() : "—")
+                                                : new Date(staff.created_at).toLocaleDateString()}
                                         </TableCell>
                                         <TableCell className="text-right">
                                             <ViewProfile staff={staff} />
-                                            <EditAccountForm staff={staff} />
-                                            <ToggleAccountStatus staff={staff} />
+                                            {showTrashed ? (
+                                                <RestoreAccount staff={staff} />
+                                            ) : (
+                                                <>
+                                                    <EditAccountForm staff={staff} />
+                                                    <ToggleAccountStatus staff={staff} />
+                                                    <DeleteAccount staff={staff} />
+                                                </>
+                                            )}
                                         </TableCell>
                                     </TableRow>
                                 ))
@@ -132,7 +160,7 @@ const StaffAccount = () => {
                                 <TableRow>
                                     <TableCell colSpan={9} className="text-center text-muted-foreground">
                                         <SearchAlert className="mx-auto" />
-                                        No staff accounts found.
+                                        {showTrashed ? "No deleted staff accounts found." : "No staff accounts found."}
                                     </TableCell>
                                 </TableRow>
                             )}

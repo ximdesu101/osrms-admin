@@ -24,13 +24,13 @@ const DeleteAccount = ({ staff }) => {
 
     const deleteMutation = useMutation({
         mutationFn: () => DeleteStaff(staff.id),
-        onSuccess: () => {
-            toast.success(`Staff "${staff.first_name} ${staff.last_name}" deleted successfully.`);
+        onSuccess: (data) => {
+            toast.success(data?.message || `Staff "${staff.first_name} ${staff.last_name}" moved to Trash.`);
             queryClient.invalidateQueries({ queryKey: ["staffs"] });
             queryClient.invalidateQueries({ queryKey: ["staff-metrics"] });
         },
         onError: (err) => {
-            toast.error(err.response?.data?.message || "Failed to delete staff account.");
+            toast.error(err.response?.data?.message || "Failed to move staff account to Trash.");
         },
     });
 
@@ -55,13 +55,13 @@ const DeleteAccount = ({ staff }) => {
                     <AlertDialogMedia>
                         <Trash2 className="text-destructive" />
                     </AlertDialogMedia>
-                    <AlertDialogTitle>Delete Staff Account?</AlertDialogTitle>
+                    <AlertDialogTitle>Move Staff Account to Trash?</AlertDialogTitle>
                     <AlertDialogDescription>
-                        Are you sure you want to delete{" "}
+                        Are you sure you want to move{" "}
                         <span className="font-semibold">
                             {staff.first_name} {staff.last_name}
                         </span>
-                        ? This action cannot be undone.
+                        {" "}to Trash? You can restore the account from Trash later.
                     </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
@@ -73,10 +73,10 @@ const DeleteAccount = ({ staff }) => {
                     >
                         {deleteMutation.isPending ? (
                             <>
-                                <Loader2 className="h-4 w-4 animate-spin" /> Deleting...
+                                <Loader2 className="h-4 w-4 animate-spin" /> Moving...
                             </>
                         ) : (
-                            "Delete"
+                            "Move to Trash"
                         )}
                     </AlertDialogAction>
                 </AlertDialogFooter>

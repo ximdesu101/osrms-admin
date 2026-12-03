@@ -24,13 +24,13 @@ const DeleteAccount = ({ teacher }) => {
 
     const deleteMutation = useMutation({
         mutationFn: () => DeleteTeacher(teacher.id),
-        onSuccess: () => {
-            toast.success(`Teacher "${teacher.first_name} ${teacher.last_name}" deleted successfully.`);
+        onSuccess: (data) => {
+            toast.success(data?.message || `Teacher "${teacher.first_name} ${teacher.last_name}" moved to Trash.`);
             queryClient.invalidateQueries({ queryKey: ["teachers"] });
             queryClient.invalidateQueries({ queryKey: ["teacher-metrics"] });
         },
         onError: (err) => {
-            toast.error(err.response?.data?.message || "Failed to delete teacher account.");
+            toast.error(err.response?.data?.message || "Failed to move teacher account to Trash.");
         },
     });
 
@@ -55,13 +55,13 @@ const DeleteAccount = ({ teacher }) => {
                     <AlertDialogMedia>
                         <Trash2 className="text-destructive" />
                     </AlertDialogMedia>
-                    <AlertDialogTitle>Delete Teacher Account?</AlertDialogTitle>
+                    <AlertDialogTitle>Move Teacher Account to Trash?</AlertDialogTitle>
                     <AlertDialogDescription>
-                        Are you sure you want to delete{" "}
+                        Are you sure you want to move{" "}
                         <span className="font-semibold">
                             {teacher.first_name} {teacher.last_name}
                         </span>
-                        ? This action cannot be undone.
+                        {" "}to Trash? Open submission requests for this teacher will be cancelled. You can restore the account from Trash later.
                     </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
@@ -73,10 +73,10 @@ const DeleteAccount = ({ teacher }) => {
                     >
                         {deleteMutation.isPending ? (
                             <>
-                                <Loader2 className="h-4 w-4 animate-spin" /> Deleting...
+                                <Loader2 className="h-4 w-4 animate-spin" /> Moving...
                             </>
                         ) : (
-                            "Delete"
+                            "Move to Trash"
                         )}
                     </AlertDialogAction>
                 </AlertDialogFooter>

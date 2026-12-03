@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
+import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import {
     Table,
@@ -26,23 +27,27 @@ import {
     Search,
     SearchAlert,
     Loader,
-    DatabaseX
+    DatabaseX,
+    Trash2
 } from "lucide-react";
 import AddAccountForm from "./AddAccountForm";
 import EditAccountForm from "./EditAccountForm";
 import ToggleAccountStatus from "./ToggleAccountStatus";
 import ViewProfile from "./ViewProfile";
 import CardMetrics from "./CardMetrics";
+import RestoreAccount from "./RestoreAccount";
+import DeleteAccount from "./DeleteAccount";
 import { GetTeachers } from "@/services/teacherService";
 
 const TeacherAccount = () => {
     const [search, setSearch] = useState("");
     const [page, setPage] = useState(1);
+    const [showTrashed, setShowTrashed] = useState(false);
     const queryClient = useQueryClient();
 
     const { data, isLoading, isError } = useQuery({
-        queryKey: ["teachers", { page, search }],
-        queryFn: () => GetTeachers({ page, search }),
+        queryKey: ["teachers", { page, search, trashed: showTrashed }],
+        queryFn: () => GetTeachers({ page, search, trashed: showTrashed }),
         placeholderData: keepPreviousData,
     });
 
@@ -60,20 +65,34 @@ const TeacherAccount = () => {
             <CardMetrics />
             <div className="grid gap-2">
                 {/* Search Section */}
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                     <InputGroup className="w-80">
                         <InputGroupInput
                             id="search"
-                            placeholder="Search teacher's account"
+                            placeholder={showTrashed ? "Search deleted teacher accounts" : "Search teacher's account"}
                             value={search}
                             onChange={(e) => handleSearchChange(e.target.value)}
                         />
                         <InputGroupAddon><Search /></InputGroupAddon>
                     </InputGroup>
-                    <AddAccountForm onCreated={() => {
-                        setPage(1);
-                        queryClient.invalidateQueries({ queryKey: ["teacher-metrics"] });
-                    }} />
+                    <div className="flex items-center gap-2">
+                        <Button
+                            variant={showTrashed ? "default" : "outline"}
+                            onClick={() => {
+                                setShowTrashed((v) => !v);
+                                setPage(1);
+                            }}
+                        >
+                            <Trash2 className="h-4 w-4" />
+                            {showTrashed ? "Back to Accounts" : "Trash"}
+                        </Button>
+                        {!showTrashed && (
+                            <AddAccountForm onCreated={() => {
+                                setPage(1);
+                                queryClient.invalidateQueries({ queryKey: ["teacher-metrics"] });
+                            }} />
+                        )}
+                    </div>
                 </div>
 
                 {/* Table Section */}
@@ -88,7 +107,7 @@ const TeacherAccount = () => {
                                 <TableHead className="text-white">Username</TableHead>
                                 <TableHead className="text-white">Position</TableHead>
                                 <TableHead className="text-white">Status</TableHead>
-                                <TableHead className="text-white">Date Added</TableHead>
+                                <TableHead className="text-white">{showTrashed ? "Deleted At" : "Date Added"}</TableHead>
                                 <TableHead className="text-right text-white">Actions</TableHead>
                             </TableRow>
                         </TableHeader>
@@ -98,14 +117,14 @@ const TeacherAccount = () => {
                                 <TableRow>
                                     <TableCell colSpan={9} className="text-center text-muted-foreground">
                                         <Loader className="mx-auto animate-spin" />
-                                        Loading teacher accounts...
+                                        {showTrashed ? "Loading deleted teacher accounts..." : "Loading teacher accounts..."}
                                     </TableCell>
                                 </TableRow>
                             ) : isError ? (
                                 <TableRow>
                                     <TableCell colSpan={9} className="text-center text-destructive">
                                         <DatabaseX className="mx-auto" />
-                                        Failed to load teacher accounts.
+                                        {showTrashed ? "Failed to load deleted teacher accounts." : "Failed to load teacher accounts."}
                                     </TableCell>
                                 </TableRow>
                             ) : teachers.length > 0 ? (
@@ -119,12 +138,21 @@ const TeacherAccount = () => {
                                         <TableCell>{teacher.position}</TableCell>
                                         <TableCell>{teacher.status}</TableCell>
                                         <TableCell>
-                                            {new Date(teacher.created_at).toLocaleDateString()}
+                                            {showTrashed
+                                                ? (teacher.deleted_at ? new Date(teacher.deleted_at).toLocaleDateString() : "—")
+                                                : new Date(teacher.created_at).toLocaleDateString()}
                                         </TableCell>
                                         <TableCell className="text-right">
                                             <ViewProfile teacher={teacher} />
-                                            <EditAccountForm teacher={teacher} />
-                                            <ToggleAccountStatus teacher={teacher} />
+                                            {showTrashed ? (
+                                                <RestoreAccount teacher={teacher} />
+                                            ) : (
+                                                <>
+                                                    <EditAccountForm teacher={teacher} />
+                                                    <ToggleAccountStatus teacher={teacher} />
+                                                    <DeleteAccount teacher={teacher} />
+                                                </>
+                                            )}
                                         </TableCell>
                                     </TableRow>
                                 ))
@@ -132,7 +160,7 @@ const TeacherAccount = () => {
                                 <TableRow>
                                     <TableCell colSpan={9} className="text-center text-muted-foreground">
                                         <SearchAlert className="mx-auto" />
-                                        No teacher accounts found.
+                                        {showTrashed ? "No deleted teacher accounts found." : "No teacher accounts found."}
                                     </TableCell>
                                 </TableRow>
                             )}

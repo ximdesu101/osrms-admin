@@ -191,7 +191,7 @@ const AddAccountForm = ({ onCreated }) => {
                                     <TextField name="ethnicGroup" label="Ethnic Group" placeholder="Ethnic Group" icon={UserPen} transform={capitalizeWords} />
                                 </FieldGroup>
                                 <FieldGroup className="grid grid-cols-1 md:grid-cols-3">
-                                    <form.Field name="contactNumber" validators={{ onChange: ({ value }) => { if (!value) return "Contact number is required"; if (!/^[\d\s\+\-\(\)]+$/.test(value)) return "Contact number may only contain digits, spaces, +, -, and parentheses"; if (value.replace(/\D/g, "").length < 7) return "Contact number must have at least 7 digits"; return undefined; } }}>
+                                    <form.Field name="contactNumber" validators={{ onChange: ({ value }) => { if (!value) return "Contact number is required"; if (!/^[\d\s\+\-\(\)]+$/.test(value)) return "Contact number may only contain digits, spaces, +, -, and parentheses"; if (value.replace(/\D/g, "").length !== 11) return "Contact number must be exactly 11 digits"; return undefined; } }}>
                                         {(field) => (
                                             <Field><FieldLabel>Contact Number</FieldLabel><InputGroup><InputGroupInput placeholder="09XXXXXXXXX" type="tel" inputMode="tel" autoComplete="tel" value={field.state.value} onChange={(e) => field.handleChange(e.target.value)} onBlur={field.handleBlur} /><InputGroupAddon><Phone /></InputGroupAddon></InputGroup>
                                             {field.state.meta.errors?.length > 0 && <FieldDescription className="text-destructive">{field.state.meta.errors[0]}</FieldDescription>}</Field>

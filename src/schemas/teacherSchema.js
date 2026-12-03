@@ -20,5 +20,6 @@ export const teacherSchema = z.object({
         .string()
         .min(1, "Contact number is required")
         .max(20, "Contact number must be 20 characters or fewer")
-        .regex(/^[\d\s\+\-\(\)]+$/, "Contact number may only contain digits, spaces, +, -, and parentheses"),
+        .regex(/^[\d\s\+\-\(\)]+$/, "Contact number may only contain digits, spaces, +, -, and parentheses")
+        .refine((val) => val.replace(/\D/g, "").length === 11, "Contact number must be exactly 11 digits"),
 });

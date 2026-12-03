@@ -77,7 +77,7 @@ const AddAccountForm = ({ onCreated }) => {
 
     const form = useForm({
         defaultValues: {
-            firstName: "", middleName: "", lastName: "", suffix: "none", sex: "", religion: "", ethnicGroup: "",
+            firstName: "", middleName: "", lastName: "", suffix: "N/A", sex: "", religion: "", ethnicGroup: "",
             region: "", province: "", cityMunicipality: "", barangay: "", contactNumber: "",
             teacherId: "", tin: "", fundSource: "", position: "", natureOfAppointment: "", hiringArrangement: "", itemStatus: "", classAdvisory: "",
             degreeFinished: "", minor: "", postGraduate: "", prcSpecialization: "",
@@ -183,7 +183,7 @@ const AddAccountForm = ({ onCreated }) => {
                                     <TextField name="firstName" label="First Name" placeholder="Juan" required icon={UserPen} transform={capitalizeWords} />
                                     <TextField name="middleName" label="Middle Name" placeholder="Ted (Optional)" icon={UserPen} transform={capitalizeWords} />
                                     <TextField name="lastName" label="Last Name" placeholder="Dela Cruz" required icon={UserPen} transform={capitalizeWords} />
-                                    <SelectField name="suffix" label="Suffix" placeholder="None" options={["none","Jr.","Sr.","II","III","IV","V"]} icon={UserPen} />
+                                    <SelectField name="suffix" label="Suffix" placeholder="N/A" options={["N/A","Jr.","Sr.","II","III","IV","V"]} icon={UserPen} />
                                 </FieldGroup>
                                 <FieldGroup className="grid grid-cols-1 md:grid-cols-3">
                                     <SelectField name="sex" label="Sex" placeholder="Select Sex" options={SEX_OPTIONS} icon={UserPen} />

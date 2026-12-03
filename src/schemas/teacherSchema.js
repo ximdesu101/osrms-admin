@@ -5,7 +5,7 @@ export const teacherSchema = z.object({
     firstName: z.string().min(1, "First name is required"),
     middleName: z.string().optional(),
     lastName: z.string().min(1, "Last name is required"),
-    suffix: z.string().default("none"),
+    suffix: z.string().default("N/A"),
     username: z
         .string()
         .min(3, "Username must be at least 3 characters")

@@ -67,7 +67,7 @@ const EditAccountForm = ({ teacher }) => {
             teacherId: teacher.teacher_id ?? "", tin: teacher.tin ?? "", fundSource: teacher.fund_source ?? "", position: teacher.position ?? "",
             natureOfAppointment: teacher.nature_of_appointment ?? "", hiringArrangement: teacher.hiring_arrangement ?? "", itemStatus: teacher.item_status ?? "", classAdvisory: teacher.class_advisory ?? "",
             degreeFinished: teacher.degree_finished ?? "", minor: teacher.minor ?? "", postGraduate: teacher.post_graduate ?? "", prcSpecialization: teacher.prc_specialization ?? "",
-            username: teacher.username ?? "", suffix: teacher.suffix ?? "none",
+            username: teacher.username ?? "", suffix: teacher.suffix === "none" || !teacher.suffix ? "N/A" : teacher.suffix,
         },
         onSubmit: async ({ value }) => { await updateMutation.mutateAsync({ id: teacher.id, ...value }); },
     });
@@ -125,7 +125,7 @@ const EditAccountForm = ({ teacher }) => {
                             <TextField name="firstName" label="First Name" placeholder="Juan" required icon={UserPen} transform={capitalizeWords} />
                             <TextField name="middleName" label="Middle Name" placeholder="Middle Name" icon={UserPen} transform={capitalizeWords} />
                             <TextField name="lastName" label="Last Name" placeholder="Dela Cruz" required icon={UserPen} transform={capitalizeWords} />
-                            <SelectField name="suffix" label="Suffix" placeholder="None" options={["none","Jr.","Sr.","II","III","IV","V"]} icon={UserPen} />
+                            <SelectField name="suffix" label="Suffix" placeholder="N/A" options={["N/A","Jr.","Sr.","II","III","IV","V"]} icon={UserPen} />
                         </FieldGroup>
                         <FieldGroup className="grid grid-cols-1 md:grid-cols-3">
                             <SelectField name="sex" label="Sex" placeholder="Select Sex" options={SEX_OPTIONS} icon={UserPen} />

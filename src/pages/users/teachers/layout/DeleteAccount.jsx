@@ -14,7 +14,7 @@ import {
     AlertDialogMedia
 } from "@/components/ui/alert-dialog";
 import { 
-    Trash2, 
+    Archive, 
     Loader2 
 } from "lucide-react";
 import { DeleteTeacher } from "@/services/teacherService";
@@ -25,12 +25,12 @@ const DeleteAccount = ({ teacher }) => {
     const deleteMutation = useMutation({
         mutationFn: () => DeleteTeacher(teacher.id),
         onSuccess: (data) => {
-            toast.success(data?.message || `Teacher "${teacher.first_name} ${teacher.last_name}" moved to Trash.`);
+            toast.success(data?.message || `Teacher "${teacher.first_name} ${teacher.last_name}" moved to Archives.`);
             queryClient.invalidateQueries({ queryKey: ["teachers"] });
             queryClient.invalidateQueries({ queryKey: ["teacher-metrics"] });
         },
         onError: (err) => {
-            toast.error(err.response?.data?.message || "Failed to move teacher account to Trash.");
+            toast.error(err.response?.data?.message || "Failed to move teacher account to Archives.");
         },
     });
 
@@ -46,22 +46,22 @@ const DeleteAccount = ({ teacher }) => {
                     {deleteMutation.isPending ? (
                         <Loader2 className="h-4 w-4 animate-spin" />
                     ) : (
-                        <Trash2 />
+                        <Archive />
                     )}
                 </Button>
             </AlertDialogTrigger>
             <AlertDialogContent size="sm">
                 <AlertDialogHeader>
                     <AlertDialogMedia>
-                        <Trash2 className="text-destructive" />
+                        <Archive className="text-destructive" />
                     </AlertDialogMedia>
-                    <AlertDialogTitle>Move Teacher Account to Trash?</AlertDialogTitle>
+                    <AlertDialogTitle>Move Teacher Account to Archives?</AlertDialogTitle>
                     <AlertDialogDescription>
                         Are you sure you want to move{" "}
                         <span className="font-semibold">
                             {teacher.first_name} {teacher.last_name}
                         </span>
-                        {" "}to Trash? Open submission requests for this teacher will be cancelled. You can restore the account from Trash later.
+                        {" "}to Archives? Open submission requests for this teacher will be cancelled. You can restore the account from Archives later.
                     </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
@@ -76,7 +76,7 @@ const DeleteAccount = ({ teacher }) => {
                                 <Loader2 className="h-4 w-4 animate-spin" /> Moving...
                             </>
                         ) : (
-                            "Move to Trash"
+                            "Move to Archives"
                         )}
                     </AlertDialogAction>
                 </AlertDialogFooter>

@@ -28,7 +28,7 @@ import {
     SearchAlert,
     Loader,
     DatabaseX,
-    Trash2
+    Archive
 } from "lucide-react";
 import AddAccountForm from "./AddAccountForm";
 import EditAccountForm from "./EditAccountForm";
@@ -42,12 +42,12 @@ import { GetStaffs } from "@/services/staffService";
 const StaffAccount = () => {
     const [search, setSearch] = useState("");
     const [page, setPage] = useState(1);
-    const [showTrashed, setShowTrashed] = useState(false);
+    const [showArchived, setShowArchived] = useState(false);
     const queryClient = useQueryClient();
 
     const { data, isLoading, isError } = useQuery({
-        queryKey: ["staffs", { page, search, trashed: showTrashed }],
-        queryFn: () => GetStaffs({ page, search, trashed: showTrashed }),
+        queryKey: ["staffs", { page, search, trashed: showArchived }],
+        queryFn: () => GetStaffs({ page, search, trashed: showArchived }),
         placeholderData: keepPreviousData,
     });
 
@@ -69,7 +69,7 @@ const StaffAccount = () => {
                     <InputGroup className="w-80">
                         <InputGroupInput
                             id="search"
-                            placeholder={showTrashed ? "Search deleted staff accounts" : "Search staff's account"}
+                            placeholder={showArchived ? "Search archived staff accounts" : "Search staff's account"}
                             value={search}
                             onChange={(e) => handleSearchChange(e.target.value)}
                         />
@@ -77,16 +77,16 @@ const StaffAccount = () => {
                     </InputGroup>
                     <div className="flex items-center gap-2">
                         <Button
-                            variant={showTrashed ? "default" : "outline"}
+                            variant={showArchived ? "default" : "outline"}
                             onClick={() => {
-                                setShowTrashed((v) => !v);
+                                setShowArchived((v) => !v);
                                 setPage(1);
                             }}
                         >
-                            <Trash2 className="h-4 w-4" />
-                            {showTrashed ? "Back to Accounts" : "Trash"}
+                            <Archive className="h-4 w-4" />
+                            {showArchived ? "Back to Accounts" : "Archives"}
                         </Button>
-                        {!showTrashed && (
+                        {!showArchived && (
                             <AddAccountForm onCreated={() => {
                                 setPage(1);
                                 queryClient.invalidateQueries({ queryKey: ["staff-metrics"] });
@@ -107,7 +107,7 @@ const StaffAccount = () => {
                                 <TableHead className="text-white">Username</TableHead>
                                 <TableHead className="text-white">Position</TableHead>
                                 <TableHead className="text-white">Status</TableHead>
-                                <TableHead className="text-white">{showTrashed ? "Deleted At" : "Date Added"}</TableHead>
+                                <TableHead className="text-white">{showArchived ? "Archived At" : "Date Added"}</TableHead>
                                 <TableHead className="text-right text-white">Actions</TableHead>
                             </TableRow>
                         </TableHeader>
@@ -117,14 +117,14 @@ const StaffAccount = () => {
                                 <TableRow>
                                     <TableCell colSpan={9} className="text-center text-muted-foreground">
                                         <Loader className="mx-auto animate-spin" />
-                                        {showTrashed ? "Loading deleted staff accounts..." : "Loading staff accounts..."}
+                                        {showArchived ? "Loading archived staff accounts..." : "Loading staff accounts..."}
                                     </TableCell>
                                 </TableRow>
                             ) : isError ? (
                                 <TableRow>
                                     <TableCell colSpan={9} className="text-center text-destructive">
                                         <DatabaseX className="mx-auto" />
-                                        {showTrashed ? "Failed to load deleted staff accounts." : "Failed to load staff accounts."}
+                                        {showArchived ? "Failed to load archived staff accounts." : "Failed to load staff accounts."}
                                     </TableCell>
                                 </TableRow>
                             ) : staffs.length > 0 ? (
@@ -138,13 +138,13 @@ const StaffAccount = () => {
                                         <TableCell>{staff.position}</TableCell>
                                         <TableCell>{staff.status}</TableCell>
                                         <TableCell>
-                                            {showTrashed
+                                            {showArchived
                                                 ? (staff.deleted_at ? new Date(staff.deleted_at).toLocaleDateString() : "—")
                                                 : new Date(staff.created_at).toLocaleDateString()}
                                         </TableCell>
                                         <TableCell className="text-right">
                                             <ViewProfile staff={staff} />
-                                            {showTrashed ? (
+                                            {showArchived ? (
                                                 <RestoreAccount staff={staff} />
                                             ) : (
                                                 <>
@@ -160,7 +160,7 @@ const StaffAccount = () => {
                                 <TableRow>
                                     <TableCell colSpan={9} className="text-center text-muted-foreground">
                                         <SearchAlert className="mx-auto" />
-                                        {showTrashed ? "No deleted staff accounts found." : "No staff accounts found."}
+                                        {showArchived ? "No archived staff accounts found." : "No staff accounts found."}
                                     </TableCell>
                                 </TableRow>
                             )}

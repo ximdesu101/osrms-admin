@@ -28,7 +28,7 @@ import {
     SearchAlert,
     Loader,
     DatabaseX,
-    Trash2
+    Archive
 } from "lucide-react";
 import AddAccountForm from "./AddAccountForm";
 import EditAccountForm from "./EditAccountForm";
@@ -42,12 +42,12 @@ import { GetTeachers } from "@/services/teacherService";
 const TeacherAccount = () => {
     const [search, setSearch] = useState("");
     const [page, setPage] = useState(1);
-    const [showTrashed, setShowTrashed] = useState(false);
+    const [showArchived, setShowArchived] = useState(false);
     const queryClient = useQueryClient();
 
     const { data, isLoading, isError } = useQuery({
-        queryKey: ["teachers", { page, search, trashed: showTrashed }],
-        queryFn: () => GetTeachers({ page, search, trashed: showTrashed }),
+        queryKey: ["teachers", { page, search, trashed: showArchived }],
+        queryFn: () => GetTeachers({ page, search, trashed: showArchived }),
         placeholderData: keepPreviousData,
     });
 
@@ -69,7 +69,7 @@ const TeacherAccount = () => {
                     <InputGroup className="w-80">
                         <InputGroupInput
                             id="search"
-                            placeholder={showTrashed ? "Search deleted teacher accounts" : "Search teacher's account"}
+                            placeholder={showArchived ? "Search archived teacher accounts" : "Search teacher's account"}
                             value={search}
                             onChange={(e) => handleSearchChange(e.target.value)}
                         />
@@ -77,16 +77,16 @@ const TeacherAccount = () => {
                     </InputGroup>
                     <div className="flex items-center gap-2">
                         <Button
-                            variant={showTrashed ? "default" : "outline"}
+                            variant={showArchived ? "default" : "outline"}
                             onClick={() => {
-                                setShowTrashed((v) => !v);
+                                setShowArchived((v) => !v);
                                 setPage(1);
                             }}
                         >
-                            <Trash2 className="h-4 w-4" />
-                            {showTrashed ? "Back to Accounts" : "Trash"}
+                            <Archive className="h-4 w-4" />
+                            {showArchived ? "Back to Accounts" : "Archives"}
                         </Button>
-                        {!showTrashed && (
+                        {!showArchived && (
                             <AddAccountForm onCreated={() => {
                                 setPage(1);
                                 queryClient.invalidateQueries({ queryKey: ["teacher-metrics"] });
@@ -107,7 +107,7 @@ const TeacherAccount = () => {
                                 <TableHead className="text-white">Username</TableHead>
                                 <TableHead className="text-white">Position</TableHead>
                                 <TableHead className="text-white">Status</TableHead>
-                                <TableHead className="text-white">{showTrashed ? "Deleted At" : "Date Added"}</TableHead>
+                                <TableHead className="text-white">{showArchived ? "Archived At" : "Date Added"}</TableHead>
                                 <TableHead className="text-right text-white">Actions</TableHead>
                             </TableRow>
                         </TableHeader>
@@ -117,14 +117,14 @@ const TeacherAccount = () => {
                                 <TableRow>
                                     <TableCell colSpan={9} className="text-center text-muted-foreground">
                                         <Loader className="mx-auto animate-spin" />
-                                        {showTrashed ? "Loading deleted teacher accounts..." : "Loading teacher accounts..."}
+                                        {showArchived ? "Loading archived teacher accounts..." : "Loading teacher accounts..."}
                                     </TableCell>
                                 </TableRow>
                             ) : isError ? (
                                 <TableRow>
                                     <TableCell colSpan={9} className="text-center text-destructive">
                                         <DatabaseX className="mx-auto" />
-                                        {showTrashed ? "Failed to load deleted teacher accounts." : "Failed to load teacher accounts."}
+                                        {showArchived ? "Failed to load archived teacher accounts." : "Failed to load teacher accounts."}
                                     </TableCell>
                                 </TableRow>
                             ) : teachers.length > 0 ? (
@@ -138,13 +138,13 @@ const TeacherAccount = () => {
                                         <TableCell>{teacher.position}</TableCell>
                                         <TableCell>{teacher.status}</TableCell>
                                         <TableCell>
-                                            {showTrashed
+                                            {showArchived
                                                 ? (teacher.deleted_at ? new Date(teacher.deleted_at).toLocaleDateString() : "—")
                                                 : new Date(teacher.created_at).toLocaleDateString()}
                                         </TableCell>
                                         <TableCell className="text-right">
                                             <ViewProfile teacher={teacher} />
-                                            {showTrashed ? (
+                                            {showArchived ? (
                                                 <RestoreAccount teacher={teacher} />
                                             ) : (
                                                 <>
@@ -160,7 +160,7 @@ const TeacherAccount = () => {
                                 <TableRow>
                                     <TableCell colSpan={9} className="text-center text-muted-foreground">
                                         <SearchAlert className="mx-auto" />
-                                        {showTrashed ? "No deleted teacher accounts found." : "No teacher accounts found."}
+                                        {showArchived ? "No archived teacher accounts found." : "No teacher accounts found."}
                                     </TableCell>
                                 </TableRow>
                             )}

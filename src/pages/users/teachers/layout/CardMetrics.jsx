@@ -10,7 +10,7 @@ import {
     UserRoundCheck,
     ClockAlert,
     CircleX,
-    Trash2
+    Archive
 } from "lucide-react";
 import { GetTeacherMetrics } from "@/services/teacherService";
 
@@ -45,8 +45,8 @@ const METRIC_CONFIG = [
     },
     {
         key: "trashed",
-        title: "Trash",
-        icon: Trash2,
+        title: "Archives",
+        icon: Archive,
         bgColor: "bg-gray-100",
         iconColor: "text-gray-600",
     },

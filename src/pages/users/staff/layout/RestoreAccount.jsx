@@ -59,7 +59,7 @@ const RestoreAccount = ({ staff }) => {
                         <span className="font-semibold">
                             {staff.first_name} {staff.last_name}
                         </span>
-                        {" "}from Trash? The account will be restored as <span className="font-semibold">inactive</span>. You can activate it after reviewing.
+                        {" "}from Archives? The account will be restored as <span className="font-semibold">inactive</span>. You can activate it after reviewing.
                     </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>

@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
+import { useDebounce } from "@/hooks/use-debounce";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { Separator } from "@/components/ui/separator";
@@ -81,12 +82,14 @@ const Draft = () => {
         }
     }, [role]);
 
+    const debouncedSearch = useDebounce(search, 400);
+
     const { data, isLoading, isError } = useQuery({
-        queryKey: ["submission-drafts", { page, search, role, userId: currentUser?.id }],
+        queryKey: ["submission-drafts", { page, search: debouncedSearch, role, userId: currentUser?.id }],
         queryFn: () =>
             GetSubmissionRequests({
                 page,
-                search,
+                search: debouncedSearch,
                 status: "Draft",
                 mine: true,
             }),

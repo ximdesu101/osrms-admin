@@ -1,7 +1,8 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL,
+  // Default to same-origin /api so Vite proxy (dev) and LAN devices work without hardcoded IPs.
+  baseURL: import.meta.env.VITE_API_URL || "/api",
   headers: {
     Accept: "application/json",
     "Content-Type": "application/json",

@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
+import { useDebounce } from "@/hooks/use-debounce";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
@@ -93,9 +94,11 @@ const SubmissionRequestTable = () => {
     const [selectedId, setSelectedId] = useState(null);
     const queryClient = useQueryClient();
 
+    const debouncedSearch = useDebounce(search, 400);
+
     const { data, isLoading, isError } = useQuery({
-        queryKey: ["submission-requests", { page, search, status }],
-        queryFn: () => GetSubmissionRequests({ page, search, status }),
+        queryKey: ["submission-requests", { page, search: debouncedSearch, status }],
+        queryFn: () => GetSubmissionRequests({ page, search: debouncedSearch, status }),
         placeholderData: keepPreviousData,
     });
 

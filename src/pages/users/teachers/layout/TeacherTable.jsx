@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
+import { useDebounce } from "@/hooks/use-debounce";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -45,9 +46,12 @@ const TeacherAccount = () => {
     const [showArchived, setShowArchived] = useState(false);
     const queryClient = useQueryClient();
 
+    // Only fire the API request 400 ms after the user stops typing.
+    const debouncedSearch = useDebounce(search, 400);
+
     const { data, isLoading, isError } = useQuery({
-        queryKey: ["teachers", { page, search, trashed: showArchived }],
-        queryFn: () => GetTeachers({ page, search, trashed: showArchived }),
+        queryKey: ["teachers", { page, search: debouncedSearch, trashed: showArchived }],
+        queryFn: () => GetTeachers({ page, search: debouncedSearch, trashed: showArchived }),
         placeholderData: keepPreviousData,
     });
 

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useDebounce } from "@/hooks/use-debounce";
 import { format } from "date-fns";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -111,10 +112,12 @@ const AuditLogs = () => {
     const [status, setStatus] = useState("All");
     const [page, setPage] = useState(1);
 
+    const debouncedSearch = useDebounce(search, 400);
+
     const { data, isLoading, isError } = useQuery({
-        queryKey: ["audit-logs", { role, search, category, status, page }],
+        queryKey: ["audit-logs", { role, search: debouncedSearch, category, status, page }],
         queryFn: () =>
-            GetAuditLogs({ role, search, category, status, page, per_page: 20 }),
+            GetAuditLogs({ role, search: debouncedSearch, category, status, page, per_page: 20 }),
         staleTime: 15_000,
     });
 

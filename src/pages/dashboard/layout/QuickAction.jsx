@@ -44,12 +44,12 @@ function QuickAction() {
                     <Zap className="w-4 h-4 my-auto" /> Quick Actions
                 </CardTitle>
             </CardHeader>
-            <CardContent className="flex gap-2">
+            <CardContent className="grid grid-cols-2 md:grid-cols-4 gap-2">
                 {actions.map(({ label, icon: Icon, path }) => (
                     <Link
                         key={label}
                         to={path}
-                        className="flex-1 flex flex-col items-center gap-2 rounded-lg border bg-card text-card-foreground shadow-sm p-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground transition-colors text-center"
+                        className="flex flex-col items-center gap-2 rounded-lg border bg-card text-card-foreground shadow-sm p-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground transition-colors text-center"
                     >
                         <Icon className="w-5 h-5" />
                         {label}

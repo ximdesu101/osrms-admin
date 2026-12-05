@@ -49,6 +49,7 @@ const Notifications = () => {
     const { data, isLoading, isError } = useQuery({
         queryKey: ["admin-notifications", filter, page],
         queryFn: () => GetAdminNotifications({ page, filter }),
+        staleTime: 30_000,
     });
 
     const markReadMutation = useMutation({

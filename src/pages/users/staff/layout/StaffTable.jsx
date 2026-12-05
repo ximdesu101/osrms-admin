@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
+import { useDebounce } from "@/hooks/use-debounce";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -45,9 +46,11 @@ const StaffAccount = () => {
     const [showArchived, setShowArchived] = useState(false);
     const queryClient = useQueryClient();
 
+    const debouncedSearch = useDebounce(search, 400);
+
     const { data, isLoading, isError } = useQuery({
-        queryKey: ["staffs", { page, search, trashed: showArchived }],
-        queryFn: () => GetStaffs({ page, search, trashed: showArchived }),
+        queryKey: ["staffs", { page, search: debouncedSearch, trashed: showArchived }],
+        queryFn: () => GetStaffs({ page, search: debouncedSearch, trashed: showArchived }),
         placeholderData: keepPreviousData,
     });
 

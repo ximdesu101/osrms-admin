@@ -67,7 +67,7 @@ const CardMetrics = () => {
     ];
 
     return (
-        <div className="grid grid-cols-2 auto-rows-min gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 auto-rows-min gap-4">
             {cardMetrics.map((item) => {
                 const Icon = item.icon;
                 return (

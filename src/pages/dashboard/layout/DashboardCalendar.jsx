@@ -520,7 +520,7 @@ const DashboardCalendar = () => {
     };
 
     return (
-        <div className="space-y-2">
+        <div className="space-y-2 min-w-0">
             {/* Header */}
             <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                 <Button variant="outline" className="bg-white" size="sm" onClick={handleToday}>
@@ -539,6 +539,7 @@ const DashboardCalendar = () => {
             )}
 
             {/* Calendar */}
+            <div className="overflow-x-auto">
             <Calendar
                 mode="single"
                 selected={selectedDate}
@@ -560,6 +561,7 @@ const DashboardCalendar = () => {
                 modifiers={{ hasEvents: eventDates }}
                 components={{ DayButton: CustomDayButton }}
             />
+            </div>
 
             {/* Request detail dialog */}
             <RequestDetailDialog

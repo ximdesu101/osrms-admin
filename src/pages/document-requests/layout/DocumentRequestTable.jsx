@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
+import { useDebounce } from "@/hooks/use-debounce";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { Badge } from "@/components/ui/badge";
@@ -109,9 +110,11 @@ const DocumentRequestTable = () => {
 
     const queryClient = useQueryClient();
 
+    const debouncedSearch = useDebounce(search, 400);
+
     const { data, isLoading, isError } = useQuery({
-        queryKey: ["document-requests", { page, search, status }],
-        queryFn: () => GetDocumentRequests({ page, search, status }),
+        queryKey: ["document-requests", { page, search: debouncedSearch, status }],
+        queryFn: () => GetDocumentRequests({ page, search: debouncedSearch, status }),
         placeholderData: keepPreviousData,
     });
 
